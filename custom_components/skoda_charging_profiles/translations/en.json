@@ -44,6 +44,20 @@
         "name": "Wake vehicle and refresh"
       }
     },
+    "select": {
+      "charge_mode": {
+        "name": "Charging mode",
+        "state": {
+          "manual": "Charge now",
+          "timer": "Departure timer",
+          "timer_with_climatisation": "Departure timer with climatization",
+          "preferred_charging_times": "Time interval",
+          "only_own_current": "Only own current",
+          "immediate_discharging": "Immediate discharging",
+          "home_storage_charging": "Home storage charging"
+        }
+      }
+    },
     "sensor": {
       "charging_profiles": {
         "name": "Charging profiles"
@@ -51,6 +65,9 @@
     }
   },
   "exceptions": {
+    "charge_mode_not_supported": {
+      "message": "The vehicle does not support this charge mode. Refresh the data and try again."
+    },
     "command_failed": {
       "message": "Failed to send the command to the vehicle."
     },
