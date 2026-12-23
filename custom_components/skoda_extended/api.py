@@ -21,7 +21,7 @@ class SkodaVehicleData:
 
 
 class SkodaExtendedApi:
-    """Small wrapper around the official public-API client."""
+    """Compatibility wrapper for the public-API client used by Home Assistant."""
 
     def __init__(self, api_key: str, session: ClientSession) -> None:
         self._client = OpenAPIClient(api_key=api_key, session=session)
@@ -53,13 +53,36 @@ class SkodaExtendedApi:
             )
         return SkodaVehicleData(response=result.result, raw=result.raw_json)
 
+    async def _async_command(
+        self, method: str, path: str, payload: dict[str, Any]
+    ) -> None:
+        """Run a command with both the 1.4 and 1.6 client transport shapes."""
+        result = await self._client.rest_api._make_command_request(
+            method,
+            path,
+            json_data=payload,
+        )
+        if isinstance(result, tuple):
+            _, headers = result
+            self._client.last_headers = headers
+
     async def async_set_charge_mode(self, vin: str, mode: ChargeMode) -> None:
         """Set the vehicle charge mode."""
-        await self._client.set_charge_mode(vin, mode)
+        if mode is ChargeMode.UNKNOWN:
+            raise ValueError("Unknown charge mode")
+        await self._async_command(
+            "PUT",
+            f"/api/v1/vehicles/{vin}/charging/mode",
+            {"chargeMode": mode.value},
+        )
 
     async def async_update_charging_profile(
         self, vin: str, profile: dict[str, Any]
     ) -> None:
         """Replace a complete charging profile without dropping unknown fields."""
-        parsed = ChargingProfile.model_validate(profile)
-        await self._client.update_charging_profile(vin, parsed)
+        ChargingProfile.model_validate(profile)
+        await self._async_command(
+            "PUT",
+            f"/api/v1/vehicles/{vin}/charging-profiles/{profile['id']}",
+            profile,
+        )
