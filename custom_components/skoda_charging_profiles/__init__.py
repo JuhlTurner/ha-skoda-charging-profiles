@@ -1,4 +1,4 @@
-"""The Škoda Extended integration."""
+"""The Škoda Charging Profiles integration."""
 
 from homeassistant.const import CONF_API_KEY, Platform
 from homeassistant.core import HomeAssistant
@@ -6,12 +6,12 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
-from .api import SkodaExtendedApi
+from .api import SkodaChargingProfilesApi
 from .const import CONF_VIN, DOMAIN
 from .coordinator import (
-    SkodaExtendedConfigEntry,
-    SkodaExtendedData,
-    SkodaExtendedUpdateCoordinator,
+    SkodaChargingProfilesConfigEntry,
+    SkodaChargingProfilesData,
+    SkodaChargingProfilesUpdateCoordinator,
 )
 from .services import async_setup_services
 
@@ -27,23 +27,23 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: SkodaExtendedConfigEntry
+    hass: HomeAssistant, entry: SkodaChargingProfilesConfigEntry
 ) -> None:
     """Set up one vehicle from a config entry."""
     vin: str = entry.data[CONF_VIN]
     api_key: str = entry.data[CONF_API_KEY]
-    api = SkodaExtendedApi(
+    api = SkodaChargingProfilesApi(
         api_key=api_key,
         session=async_get_clientsession(hass),
     )
-    coordinator = SkodaExtendedUpdateCoordinator(
+    coordinator = SkodaChargingProfilesUpdateCoordinator(
         hass=hass,
         entry=entry,
         api=api,
         vin=vin,
     )
     await coordinator.async_config_entry_first_refresh()
-    entry.runtime_data = SkodaExtendedData(
+    entry.runtime_data = SkodaChargingProfilesData(
         api=api,
         coordinator=coordinator,
         vin=vin,
@@ -52,7 +52,7 @@ async def async_setup_entry(
 
 
 async def async_unload_entry(
-    hass: HomeAssistant, entry: SkodaExtendedConfigEntry
+    hass: HomeAssistant, entry: SkodaChargingProfilesConfigEntry
 ) -> None:
     """Unload a config entry and cancel its pending refresh."""
     entry.runtime_data.coordinator.async_cancel_scheduled_refresh()

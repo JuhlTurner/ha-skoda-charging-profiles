@@ -12,8 +12,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry, entity_platform, entity_registry
 from skoda_public_api.models.vehicle import VehicleResponse
 
-import custom_components.skoda_extended as integration
-from custom_components.skoda_extended.api import SkodaVehicleData
+import custom_components.skoda_charging_profiles as integration
+from custom_components.skoda_charging_profiles.api import SkodaVehicleData
 
 from .conftest import VIN
 
@@ -52,7 +52,7 @@ async def test_config_entry_sets_up_all_entities(
     async def skip_requirements(*args: Any) -> None:
         pass
 
-    monkeypatch.setattr(integration, "SkodaExtendedApi", FakeApi)
+    monkeypatch.setattr(integration, "SkodaChargingProfilesApi", FakeApi)
     monkeypatch.setattr(integration, "async_get_clientsession", lambda hass: Mock())
     monkeypatch.setattr(config_entries, "async_process_deps_reqs", skip_requirements)
     monkeypatch.setattr(ha_setup, "async_process_deps_reqs", skip_requirements)
@@ -75,7 +75,7 @@ async def test_config_entry_sets_up_all_entities(
     entry = ConfigEntry(
         data={"vin": VIN, "api_key": "test-key"},
         discovery_keys=MappingProxyType({}),
-        domain="skoda_extended",
+        domain="skoda_charging_profiles",
         entry_id="test-entry",
         minor_version=1,
         options={},
@@ -99,7 +99,7 @@ async def test_config_entry_sets_up_all_entities(
         ]
         assert len(registered) == 3
 
-        platforms = entity_platform.async_get_platforms(hass, "skoda_extended")
+        platforms = entity_platform.async_get_platforms(hass, "skoda_charging_profiles")
         entities = [
             entity for platform in platforms for entity in platform.entities.values()
         ]

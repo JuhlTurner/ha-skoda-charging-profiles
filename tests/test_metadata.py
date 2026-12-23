@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).parents[1]
-INTEGRATION = ROOT / "custom_components" / "skoda_extended"
+INTEGRATION = ROOT / "custom_components" / "skoda_charging_profiles"
 
 TEXT_EXTENSIONS = {".py", ".json", ".yaml", ".yml", ".txt", ".md"}
 
@@ -17,14 +17,14 @@ def test_manifest_and_translation_metadata() -> None:
     translation = json.loads((INTEGRATION / "translations" / "en.json").read_text())
     service_yaml = yaml.safe_load((INTEGRATION / "services.yaml").read_text())
 
-    assert manifest["domain"] == "skoda_extended"
+    assert manifest["domain"] == "skoda_charging_profiles"
     assert manifest["version"] == "0.1.1"
     assert manifest["requirements"] == ["skoda-public-api>=1.4.0,<1.7.0"]
     assert set(service_yaml) == set(translation["services"])
     assert set(service_yaml) == {
-        "get_charging_profiles",
-        "update_charging_profile",
-        "refresh_data",
+        "get_profiles",
+        "update_profile",
+        "refresh",
     }
 
 

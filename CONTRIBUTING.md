@@ -1,13 +1,13 @@
-# Contributing to Škoda Extended
+# Contributing to Škoda Charging Profiles
 
-Thank you for your interest in contributing to Škoda Extended!
+Thank you for your interest in contributing to Škoda Charging Profiles!
 
 ## Development setup
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/JuhlTurner/ha-skoda-extended.git
-   cd ha-skoda-extended
+   git clone https://github.com/JuhlTurner/ha-skoda-charging-profiles.git
+   cd ha-skoda-charging-profiles
    ```
 
 2. Set up the development environment:
@@ -49,6 +49,6 @@ Thank you for your interest in contributing to Škoda Extended!
 
 ## Reporting issues
 
-- Use the [issue tracker](https://github.com/JuhlTurner/ha-skoda-extended/issues) for bug reports and feature requests.
+- Use the [issue tracker](https://github.com/JuhlTurner/ha-skoda-charging-profiles/issues) for bug reports and feature requests.
 - Include your Home Assistant version, integration version, and relevant log entries.
 - Never include your API key or VIN in bug reports.

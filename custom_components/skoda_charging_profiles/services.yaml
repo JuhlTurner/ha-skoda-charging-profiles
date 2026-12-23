@@ -1,18 +1,18 @@
-get_charging_profiles:
+get_profiles:
   fields:
     config_entry_id:
       required: true
       selector:
         config_entry:
-          integration: skoda_extended
+          integration: skoda_charging_profiles
 
-update_charging_profile:
+update_profile:
   fields:
     config_entry_id:
       required: true
       selector:
         config_entry:
-          integration: skoda_extended
+          integration: skoda_charging_profiles
     profile_id:
       required: true
       selector:
@@ -55,13 +55,13 @@ update_charging_profile:
       selector:
         object:
 
-refresh_data:
+refresh:
   fields:
     config_entry_id:
       required: true
       selector:
         config_entry:
-          integration: skoda_extended
+          integration: skoda_charging_profiles
     wake:
       default: false
       selector:

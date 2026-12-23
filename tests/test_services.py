@@ -8,7 +8,7 @@ import pytest
 import voluptuous as vol
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.skoda_extended import services
+from custom_components.skoda_charging_profiles import services
 
 
 def test_update_schema_accepts_nested_changes() -> None:

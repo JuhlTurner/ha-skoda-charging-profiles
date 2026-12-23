@@ -4,12 +4,12 @@ from unittest.mock import AsyncMock, Mock
 
 from skoda_public_api.api_layer.exceptions import OpenApiAuthenticationError
 
-from custom_components.skoda_extended.config_flow import SkodaExtendedConfigFlow
+from custom_components.skoda_charging_profiles.config_flow import SkodaChargingProfilesConfigFlow
 
 
 async def test_user_rejects_invalid_vin_length() -> None:
     """The initial form reports a field error without calling the API."""
-    flow = object.__new__(SkodaExtendedConfigFlow)
+    flow = object.__new__(SkodaChargingProfilesConfigFlow)
     flow.async_show_form = Mock(side_effect=lambda **kwargs: kwargs)
     flow._test_credentials = AsyncMock()
 
@@ -21,7 +21,7 @@ async def test_user_rejects_invalid_vin_length() -> None:
 
 async def test_authentication_error_has_translation_key() -> None:
     """An rejected API key maps to the reauthentication error message."""
-    flow = object.__new__(SkodaExtendedConfigFlow)
+    flow = object.__new__(SkodaChargingProfilesConfigFlow)
     flow._test_credentials = AsyncMock(side_effect=OpenApiAuthenticationError())
     response, error = await flow._async_validate("TMBJX7NY4PM054321", "bad-key")
     assert response is None

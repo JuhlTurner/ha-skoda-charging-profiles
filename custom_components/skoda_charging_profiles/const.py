@@ -1,8 +1,8 @@
-"""Constants for the Škoda Extended integration."""
+"""Constants for the Škoda Charging Profiles integration."""
 
 from datetime import timedelta
 
-DOMAIN = "skoda_extended"
+DOMAIN = "skoda_charging_profiles"
 OFFICIAL_SKODA_DOMAIN = "skoda"
 CONF_VIN = "vin"
 MYSKODA_URL = "https://go.skoda.eu/api-keys"
@@ -13,6 +13,6 @@ PROFILE_REFRESH_DELAY = 30
 WAKE_DATA_MAX_AGE = 120
 MIN_COMMAND_REQUESTS_REMAINING = 2
 
-SERVICE_GET_CHARGING_PROFILES = "get_charging_profiles"
-SERVICE_UPDATE_CHARGING_PROFILE = "update_charging_profile"
-SERVICE_REFRESH_DATA = "refresh_data"
+SERVICE_GET_PROFILES = "get_profiles"
+SERVICE_UPDATE_PROFILE = "update_profile"
+SERVICE_REFRESH = "refresh"

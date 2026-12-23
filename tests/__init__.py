@@ -1,1 +1,1 @@
-"""Tests for the Škoda Extended integration."""
+"""Tests for the Škoda Charging Profiles integration."""

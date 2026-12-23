@@ -1,4 +1,4 @@
-"""Data coordinator for the Škoda Extended integration."""
+"""Data coordinator for the Škoda Charging Profiles integration."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from skoda_public_api.api_layer.exceptions import (
 from skoda_public_api.models.enums import ChargeMode, VehicleOperationName
 from skoda_public_api.models.vehicle import VehicleResponse
 
-from .api import SkodaExtendedApi, SkodaVehicleData
+from .api import SkodaChargingProfilesApi, SkodaVehicleData
 from .const import (
     DOMAIN,
     MIN_COMMAND_REQUESTS_REMAINING,
@@ -42,7 +42,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
-class SkodaExtendedState:
+class SkodaChargingProfilesState:
     """Vehicle data used by the extended entities."""
 
     vin: str
@@ -54,15 +54,15 @@ class SkodaExtendedState:
 
 
 @dataclass
-class SkodaExtendedData:
+class SkodaChargingProfilesData:
     """Runtime data stored on the config entry."""
 
-    api: SkodaExtendedApi
-    coordinator: SkodaExtendedUpdateCoordinator
+    api: SkodaChargingProfilesApi
+    coordinator: SkodaChargingProfilesUpdateCoordinator
     vin: str
 
 
-type SkodaExtendedConfigEntry = ConfigEntry[SkodaExtendedData]
+type SkodaChargingProfilesConfigEntry = ConfigEntry[SkodaChargingProfilesData]
 
 
 def _command_error(err: OpenApiError) -> HomeAssistantError:
@@ -79,16 +79,16 @@ def _command_error(err: OpenApiError) -> HomeAssistantError:
     return HomeAssistantError(translation_domain=DOMAIN, translation_key=key)
 
 
-class SkodaExtendedUpdateCoordinator(DataUpdateCoordinator[SkodaExtendedState]):
+class SkodaChargingProfilesUpdateCoordinator(DataUpdateCoordinator[SkodaChargingProfilesState]):
     """Fetch vehicle data and run profile and refresh commands."""
 
-    config_entry: SkodaExtendedConfigEntry
+    config_entry: SkodaChargingProfilesConfigEntry
 
     def __init__(
         self,
         hass: HomeAssistant,
-        entry: SkodaExtendedConfigEntry,
-        api: SkodaExtendedApi,
+        entry: SkodaChargingProfilesConfigEntry,
+        api: SkodaChargingProfilesApi,
         vin: str,
     ) -> None:
         """Initialize the coordinator."""
@@ -106,8 +106,8 @@ class SkodaExtendedUpdateCoordinator(DataUpdateCoordinator[SkodaExtendedState]):
             update_interval=UPDATE_INTERVAL,
         )
 
-    def _state_from_vehicle(self, data: SkodaVehicleData) -> SkodaExtendedState:
-        return SkodaExtendedState(
+    def _state_from_vehicle(self, data: SkodaVehicleData) -> SkodaChargingProfilesState:
+        return SkodaChargingProfilesState(
             vin=self.vin,
             vehicle_response=data.response,
             charging_profiles=extract_charging_profiles(data.raw),
@@ -117,7 +117,7 @@ class SkodaExtendedUpdateCoordinator(DataUpdateCoordinator[SkodaExtendedState]):
         )
 
     @override
-    async def _async_update_data(self) -> SkodaExtendedState:
+    async def _async_update_data(self) -> SkodaChargingProfilesState:
         """Fetch the latest vehicle state from the API."""
         try:
             data = await self.api.async_get_vehicle(self.vin)

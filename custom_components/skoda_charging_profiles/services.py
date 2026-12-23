@@ -1,4 +1,4 @@
-"""Actions for the Škoda Extended integration."""
+"""Actions for the Škoda Charging Profiles integration."""
 
 from typing import Any
 
@@ -18,11 +18,11 @@ from homeassistant.helpers.selector import ConfigEntrySelector
 
 from .const import (
     DOMAIN,
-    SERVICE_GET_CHARGING_PROFILES,
-    SERVICE_REFRESH_DATA,
-    SERVICE_UPDATE_CHARGING_PROFILE,
+    SERVICE_GET_PROFILES,
+    SERVICE_REFRESH,
+    SERVICE_UPDATE_PROFILE,
 )
-from .coordinator import SkodaExtendedConfigEntry, SkodaExtendedData
+from .coordinator import SkodaChargingProfilesConfigEntry, SkodaChargingProfilesData
 
 _TIME = vol.All(cv.string, vol.Match(r"^([01]\d|2[0-3]):[0-5]\d$"))
 _DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
@@ -91,8 +91,8 @@ UPDATE_CHARGING_PROFILE_SCHEMA = vol.Schema(
 )
 
 
-def _runtime_data(call: ServiceCall) -> SkodaExtendedData:
-    entry: SkodaExtendedConfigEntry = service.async_get_config_entry(
+def _runtime_data(call: ServiceCall) -> SkodaChargingProfilesData:
+    entry: SkodaChargingProfilesConfigEntry = service.async_get_config_entry(
         call.hass,
         DOMAIN,
         call.data[CommonServiceArgument.CONFIG_ENTRY_ID],
@@ -141,20 +141,20 @@ def async_setup_services(hass: HomeAssistant) -> None:
     """Register the integration actions."""
     hass.services.async_register(
         DOMAIN,
-        SERVICE_GET_CHARGING_PROFILES,
+        SERVICE_GET_PROFILES,
         _async_get_charging_profiles,
         schema=GET_CHARGING_PROFILES_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(
         DOMAIN,
-        SERVICE_UPDATE_CHARGING_PROFILE,
+        SERVICE_UPDATE_PROFILE,
         _async_update_charging_profile,
         schema=UPDATE_CHARGING_PROFILE_SCHEMA,
     )
     hass.services.async_register(
         DOMAIN,
-        SERVICE_REFRESH_DATA,
+        SERVICE_REFRESH,
         _async_refresh_data,
         schema=REFRESH_DATA_SCHEMA,
     )

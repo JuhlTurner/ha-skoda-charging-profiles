@@ -1,4 +1,4 @@
-"""Config flow for the Škoda Extended integration."""
+"""Config flow for the Škoda Charging Profiles integration."""
 
 import logging
 from collections.abc import Mapping
@@ -24,7 +24,7 @@ from skoda_public_api.api_layer.exceptions import (
 )
 from skoda_public_api.models.vehicle import VehicleResponse
 
-from .api import SkodaExtendedApi
+from .api import SkodaChargingProfilesApi
 from .const import CONF_VIN, DOMAIN, MYSKODA_URL
 
 _LOGGER = logging.getLogger(__name__)
@@ -43,7 +43,7 @@ STEP_REAUTH_DATA_SCHEMA = probatio.Schema(
 )
 
 
-class SkodaExtendedConfigFlow(ConfigFlow, domain=DOMAIN):
+class SkodaChargingProfilesConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle setup and reauthentication for one vehicle."""
 
     VERSION = 1
@@ -51,7 +51,7 @@ class SkodaExtendedConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _test_credentials(self, vin: str, api_key: str) -> VehicleResponse:
         """Validate the VIN and API key with a vehicle request."""
         session = async_get_clientsession(self.hass)
-        client = SkodaExtendedApi(api_key=api_key, session=session)
+        client = SkodaChargingProfilesApi(api_key=api_key, session=session)
         data = await client.async_get_vehicle(vin)
         return data.response
 

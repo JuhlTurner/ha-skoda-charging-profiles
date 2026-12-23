@@ -1,4 +1,4 @@
-"""Charging-profile sensor for the Škoda Extended integration."""
+"""Charging-profile sensor for the Škoda Charging Profiles integration."""
 
 from copy import deepcopy
 from typing import Any, override
@@ -8,32 +8,32 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from skoda_public_api.models.enums import VehicleCapability
 
-from .coordinator import SkodaExtendedConfigEntry, SkodaExtendedUpdateCoordinator
-from .entity import SkodaExtendedEntity
+from .coordinator import SkodaChargingProfilesConfigEntry, SkodaChargingProfilesUpdateCoordinator
+from .entity import SkodaChargingProfilesEntity
 
 PARALLEL_UPDATES = 1
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: SkodaExtendedConfigEntry,
+    entry: SkodaChargingProfilesConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the charging-profile sensor when the vehicle supports it."""
     coordinator = entry.runtime_data.coordinator
     response = coordinator.data.vehicle_response
     if VehicleCapability.CHARGING_PROFILES in response.supported_capabilities():
-        async_add_entities([SkodaChargingProfilesSensor(coordinator)])
+        async_add_entities([ChargingProfilesSensor(coordinator)])
 
 
-class SkodaChargingProfilesSensor(SkodaExtendedEntity, SensorEntity):
+class ChargingProfilesSensor(SkodaChargingProfilesEntity, SensorEntity):
     """Expose all raw charging profiles as sensor attributes."""
 
     _attr_translation_key = "charging_profiles"
     _attr_icon = "mdi:ev-station"
     _attr_native_unit_of_measurement = "profiles"
 
-    def __init__(self, coordinator: SkodaExtendedUpdateCoordinator) -> None:
+    def __init__(self, coordinator: SkodaChargingProfilesUpdateCoordinator) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator, "charging_profiles")
 

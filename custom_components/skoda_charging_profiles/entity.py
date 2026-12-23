@@ -1,18 +1,18 @@
-"""Base entity for the Škoda Extended integration."""
+"""Base entity for the Škoda Charging Profiles integration."""
 
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import OFFICIAL_SKODA_DOMAIN
-from .coordinator import SkodaExtendedUpdateCoordinator
+from .coordinator import SkodaChargingProfilesUpdateCoordinator
 
 
-class SkodaExtendedEntity(CoordinatorEntity[SkodaExtendedUpdateCoordinator]):
+class SkodaChargingProfilesEntity(CoordinatorEntity[SkodaChargingProfilesUpdateCoordinator]):
     """An entity attached to the same device as the official integration."""
 
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: SkodaExtendedUpdateCoordinator, key: str) -> None:
+    def __init__(self, coordinator: SkodaChargingProfilesUpdateCoordinator, key: str) -> None:
         """Initialize an entity with a stable VIN-based unique ID."""
         super().__init__(coordinator)
         self.vin = coordinator.vin

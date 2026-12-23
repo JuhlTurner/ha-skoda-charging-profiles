@@ -1,4 +1,4 @@
-"""Shared fixtures for the Škoda Extended tests."""
+"""Shared fixtures for the Škoda Charging Profiles tests."""
 
 from copy import deepcopy
 from typing import Any
