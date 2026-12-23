@@ -1,0 +1,15 @@
+{
+  "domain": "skoda_charging_profiles",
+  "name": "Škoda Charging Profiles",
+  "after_dependencies": ["skoda"],
+  "categories": ["vehicles_transport.cars_evs", "energy.ev_charging"],
+  "codeowners": ["@JuhlTurner"],
+  "config_flow": true,
+  "connectivity": ["cloud"],
+  "documentation": "https://github.com/JuhlTurner/ha-skoda-charging-profiles",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/JuhlTurner/ha-skoda-charging-profiles/issues",
+  "requirements": ["skoda-public-api>=1.4.0,<1.7.0"],
+  "version": "0.1.1"
+}

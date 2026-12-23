@@ -20,7 +20,7 @@ class SkodaVehicleData:
     raw: dict[str, Any]
 
 
-class SkodaExtendedApi:
+class SkodaChargingProfilesApi:
     """Compatibility wrapper for the public-API client used by Home Assistant."""
 
     def __init__(self, api_key: str, session: ClientSession) -> None:

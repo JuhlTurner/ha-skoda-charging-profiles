@@ -5,8 +5,8 @@ from typing import Any
 
 import pytest
 
-from custom_components.skoda_extended.models import ChargingProfile
-from custom_components.skoda_extended.profiles import (
+from custom_components.skoda_charging_profiles.models import ChargingProfile
+from custom_components.skoda_charging_profiles.profiles import (
     apply_profile_changes,
     extract_charging_profiles,
     find_profile,

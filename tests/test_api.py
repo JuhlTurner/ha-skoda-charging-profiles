@@ -6,7 +6,7 @@ from unittest.mock import Mock
 import pytest
 from skoda_public_api.models.enums import ChargeMode
 
-from custom_components.skoda_extended.api import SkodaExtendedApi
+from custom_components.skoda_charging_profiles.api import SkodaChargingProfilesApi
 
 
 class FakeRestApi:
@@ -32,16 +32,16 @@ class FakeClient:
 
 
 @pytest.fixture
-def api() -> tuple[SkodaExtendedApi, FakeClient]:
+def api() -> tuple[SkodaChargingProfilesApi, FakeClient]:
     """Return an API wrapper with a capturing client."""
-    wrapper = SkodaExtendedApi(api_key="test-key", session=Mock())
+    wrapper = SkodaChargingProfilesApi(api_key="test-key", session=Mock())
     client = FakeClient()
     wrapper._client = client
     return wrapper, client
 
 
 async def test_update_profile_preserves_nested_unknown_fields(
-    api: tuple[SkodaExtendedApi, FakeClient], raw_profile: dict[str, Any]
+    api: tuple[SkodaChargingProfilesApi, FakeClient], raw_profile: dict[str, Any]
 ) -> None:
     """The raw JSON sent to the API retains every field."""
     wrapper, client = api
@@ -57,7 +57,7 @@ async def test_update_profile_preserves_nested_unknown_fields(
 
 
 async def test_set_charge_mode_uses_raw_payload(
-    api: tuple[SkodaExtendedApi, FakeClient],
+    api: tuple[SkodaChargingProfilesApi, FakeClient],
 ) -> None:
     """The wake command does not require a newer high-level client method."""
     wrapper, client = api
@@ -72,7 +72,7 @@ async def test_set_charge_mode_uses_raw_payload(
 
 
 async def test_command_headers_are_updated_when_returned(
-    api: tuple[SkodaExtendedApi, FakeClient],
+    api: tuple[SkodaChargingProfilesApi, FakeClient],
 ) -> None:
     """Client 1.6 response headers update the quota metadata."""
     wrapper, client = api
@@ -82,7 +82,7 @@ async def test_command_headers_are_updated_when_returned(
 
 
 async def test_legacy_status_only_result_preserves_headers(
-    api: tuple[SkodaExtendedApi, FakeClient],
+    api: tuple[SkodaChargingProfilesApi, FakeClient],
 ) -> None:
     """Client 1.4's status-only result does not erase the last GET headers."""
     wrapper, client = api
@@ -92,7 +92,7 @@ async def test_legacy_status_only_result_preserves_headers(
 
 
 async def test_unknown_charge_mode_is_rejected(
-    api: tuple[SkodaExtendedApi, FakeClient],
+    api: tuple[SkodaChargingProfilesApi, FakeClient],
 ) -> None:
     """An unknown mode never produces a wake command."""
     wrapper, client = api

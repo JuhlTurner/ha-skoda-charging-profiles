@@ -31,7 +31,7 @@
           "api_key": "[%key:common::config_flow::data::api_key%]"
         },
         "data_description": {
-          "api_key": "[%key:component::skoda_extended::config::step::user::data_description::api_key%]"
+          "api_key": "[%key:component::skoda_charging_profiles::config::step::user::data_description::api_key%]"
         },
         "description": "The API key for {name} is invalid or has expired. Enter a new key from {portal_url}.",
         "title": "[%key:common::config_flow::title::reauth%]"
@@ -40,7 +40,7 @@
   },
   "entity": {
     "button": {
-      "refresh_data": {
+      "refresh": {
         "name": "Refresh data"
       },
       "wake_and_refresh": {
@@ -70,7 +70,7 @@
       "message": "Name at least one charging-profile setting to change."
     },
     "not_loaded": {
-      "message": "The Škoda Extended config entry is not loaded."
+      "message": "The Škoda Charging Profiles config entry is not loaded."
     },
     "profile_not_found": {
       "message": "The vehicle does not report charging profile {profile_id}. Refresh the data and try again."
@@ -95,23 +95,23 @@
     }
   },
   "services": {
-    "get_charging_profiles": {
+    "get_profiles": {
       "name": "Get charging profiles",
       "description": "Fetch fresh charging profiles, preferred charging times, and timers. Returns the complete raw profile data.",
       "fields": {
         "config_entry_id": {
           "name": "Vehicle",
-          "description": "The Škoda Extended config entry to read."
+          "description": "The Škoda Charging Profiles config entry to read."
         }
       }
     },
-    "update_charging_profile": {
+    "update_profile": {
       "name": "Update charging profile",
       "description": "Fetch the latest profile, change only the supplied fields, and send the complete profile back. A confirmation poll runs after 30 seconds.",
       "fields": {
         "config_entry_id": {
           "name": "Vehicle",
-          "description": "The Škoda Extended config entry to update."
+          "description": "The Škoda Charging Profiles config entry to update."
         },
         "profile_id": {
           "name": "Profile ID",
@@ -147,13 +147,13 @@
         }
       }
     },
-    "refresh_data": {
+    "refresh": {
       "name": "Refresh data",
       "description": "Poll now, or re-send the current charge mode and poll after 90 seconds when wake is enabled.",
       "fields": {
         "config_entry_id": {
           "name": "Vehicle",
-          "description": "The Škoda Extended config entry to refresh."
+          "description": "The Škoda Charging Profiles config entry to refresh."
         },
         "wake": {
           "name": "Wake vehicle first",

@@ -1,4 +1,4 @@
-"""Models used by the Škoda Extended integration."""
+"""Models used by the Škoda Charging Profiles integration."""
 
 from pydantic import ConfigDict, Field
 from skoda_public_api.models.charging_profiles import (

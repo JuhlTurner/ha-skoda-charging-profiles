@@ -1,7 +1,7 @@
 {
   "entity": {
     "button": {
-      "refresh_data": {
+      "refresh": {
         "default": "mdi:refresh"
       },
       "wake_and_refresh": {
@@ -15,13 +15,13 @@
     }
   },
   "services": {
-    "get_charging_profiles": {
+    "get_profiles": {
       "service": "mdi:ev-station"
     },
-    "update_charging_profile": {
+    "update_profile": {
       "service": "mdi:ev-station"
     },
-    "refresh_data": {
+    "refresh": {
       "service": "mdi:refresh"
     }
   }

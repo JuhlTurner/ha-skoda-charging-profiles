@@ -1,4 +1,4 @@
-"""Refresh buttons for the Škoda Extended integration."""
+"""Refresh buttons for the Škoda Charging Profiles integration."""
 
 from typing import override
 
@@ -7,35 +7,35 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import SkodaExtendedConfigEntry, SkodaExtendedUpdateCoordinator
-from .entity import SkodaExtendedEntity
+from .coordinator import SkodaChargingProfilesConfigEntry, SkodaChargingProfilesUpdateCoordinator
+from .entity import SkodaChargingProfilesEntity
 
 PARALLEL_UPDATES = 1
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: SkodaExtendedConfigEntry,
+    entry: SkodaChargingProfilesConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up refresh and supported wake buttons."""
     coordinator = entry.runtime_data.coordinator
-    entities: list[SkodaExtendedEntity] = [SkodaRefreshButton(coordinator)]
+    entities: list[SkodaChargingProfilesEntity] = [RefreshButton(coordinator)]
     if coordinator.supports_wake():
-        entities.append(SkodaWakeButton(coordinator))
+        entities.append(WakeButton(coordinator))
     async_add_entities(entities)
 
 
-class SkodaRefreshButton(SkodaExtendedEntity, ButtonEntity):
+class RefreshButton(SkodaChargingProfilesEntity, ButtonEntity):
     """Poll the vehicle immediately without sending a vehicle command."""
 
-    _attr_translation_key = "refresh_data"
+    _attr_translation_key = "refresh"
     _attr_icon = "mdi:refresh"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
-    def __init__(self, coordinator: SkodaExtendedUpdateCoordinator) -> None:
+    def __init__(self, coordinator: SkodaChargingProfilesUpdateCoordinator) -> None:
         """Initialize the button."""
-        super().__init__(coordinator, "refresh_data")
+        super().__init__(coordinator, "refresh")
 
     @override
     @property
@@ -49,14 +49,14 @@ class SkodaRefreshButton(SkodaExtendedEntity, ButtonEntity):
         await self.coordinator.async_refresh_data()
 
 
-class SkodaWakeButton(SkodaExtendedEntity, ButtonEntity):
+class WakeButton(SkodaChargingProfilesEntity, ButtonEntity):
     """Wake the vehicle with a no-op charge-mode command, then poll."""
 
     _attr_translation_key = "wake_and_refresh"
     _attr_icon = "mdi:car-connected"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
-    def __init__(self, coordinator: SkodaExtendedUpdateCoordinator) -> None:
+    def __init__(self, coordinator: SkodaChargingProfilesUpdateCoordinator) -> None:
         """Initialize the button."""
         super().__init__(coordinator, "wake_and_refresh")
 

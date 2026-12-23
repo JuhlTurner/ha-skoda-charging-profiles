@@ -12,16 +12,16 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from skoda_public_api.models.enums import ChargeMode
 from skoda_public_api.models.vehicle import VehicleResponse
 
-from custom_components.skoda_extended.api import SkodaVehicleData
-from custom_components.skoda_extended.const import (
+from custom_components.skoda_charging_profiles.api import SkodaVehicleData
+from custom_components.skoda_charging_profiles.const import (
     PROFILE_REFRESH_DELAY,
     WAKE_REFRESH_DELAY,
 )
-from custom_components.skoda_extended.coordinator import (
-    SkodaExtendedState,
-    SkodaExtendedUpdateCoordinator,
+from custom_components.skoda_charging_profiles.coordinator import (
+    SkodaChargingProfilesState,
+    SkodaChargingProfilesUpdateCoordinator,
 )
-from custom_components.skoda_extended.profiles import extract_charging_profiles
+from custom_components.skoda_charging_profiles.profiles import extract_charging_profiles
 
 from .conftest import VIN
 
@@ -57,9 +57,9 @@ class FakeApi:
         self.charge_modes.append(mode)
 
 
-def make_state(raw_vehicle: dict[str, Any]) -> SkodaExtendedState:
+def make_state(raw_vehicle: dict[str, Any]) -> SkodaChargingProfilesState:
     """Build coordinator state from a raw response."""
-    return SkodaExtendedState(
+    return SkodaChargingProfilesState(
         vin=VIN,
         vehicle_response=VehicleResponse.model_validate(deepcopy(raw_vehicle)),
         charging_profiles=extract_charging_profiles(raw_vehicle),
@@ -71,9 +71,9 @@ def make_state(raw_vehicle: dict[str, Any]) -> SkodaExtendedState:
 
 def make_coordinator(
     api: FakeApi, raw_vehicle: dict[str, Any]
-) -> SkodaExtendedUpdateCoordinator:
+) -> SkodaChargingProfilesUpdateCoordinator:
     """Build a coordinator without starting Home Assistant's polling scheduler."""
-    coordinator = object.__new__(SkodaExtendedUpdateCoordinator)
+    coordinator = object.__new__(SkodaChargingProfilesUpdateCoordinator)
     coordinator.api = api
     coordinator.vin = VIN
     coordinator.data = make_state(raw_vehicle)
@@ -89,7 +89,7 @@ def make_coordinator(
 def test_native_coordinator_schedule_method_is_not_overridden() -> None:
     """Entity listeners can still use Home Assistant's native scheduler."""
     assert (
-        SkodaExtendedUpdateCoordinator._schedule_refresh
+        SkodaChargingProfilesUpdateCoordinator._schedule_refresh
         is DataUpdateCoordinator._schedule_refresh
     )
 
