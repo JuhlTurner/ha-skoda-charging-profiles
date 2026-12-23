@@ -14,6 +14,7 @@ from skoda_public_api.models.vehicle import VehicleResponse
 
 from custom_components.skoda_charging_profiles.api import SkodaVehicleData
 from custom_components.skoda_charging_profiles.const import (
+    CHARGE_MODE_REFRESH_DELAY,
     PROFILE_REFRESH_DELAY,
     WAKE_REFRESH_DELAY,
 )
@@ -214,5 +215,68 @@ async def test_wake_checks_quota(raw_vehicle: dict[str, Any]) -> None:
     coordinator = make_coordinator(api, raw_vehicle)
     with pytest.raises(HomeAssistantError) as raised:
         await coordinator.async_wake_and_refresh()
+    assert raised.value.translation_key == "rate_limit_exceeded"
+    assert api.charge_modes == []
+
+
+async def test_set_charge_mode_sends_command_and_schedules_refresh(
+    raw_vehicle: dict[str, Any],
+) -> None:
+    """A mode change is sent once, cached, and confirmed by a later poll."""
+    api = FakeApi(raw_vehicle)
+    coordinator = make_coordinator(api, raw_vehicle)
+    await coordinator.async_set_charge_mode(ChargeMode.MANUAL)
+    assert api.charge_modes == [ChargeMode.MANUAL]
+    coordinator._schedule_follow_up_refresh.assert_called_once_with(
+        CHARGE_MODE_REFRESH_DELAY
+    )
+    settings = coordinator.data.vehicle_response.vehicle.charging.settings
+    assert settings.preferred_charge_mode is ChargeMode.MANUAL
+    coordinator.async_update_listeners.assert_called_once_with()
+
+
+async def test_set_charge_mode_rejects_unavailable_mode(
+    raw_vehicle: dict[str, Any],
+) -> None:
+    """A mode the vehicle does not list is refused before any command."""
+    api = FakeApi(raw_vehicle)
+    coordinator = make_coordinator(api, raw_vehicle)
+    with pytest.raises(HomeAssistantError) as raised:
+        await coordinator.async_set_charge_mode(ChargeMode.PREFERRED_CHARGING_TIMES)
+    assert raised.value.translation_key == "charge_mode_not_supported"
+    assert api.charge_modes == []
+    coordinator._schedule_follow_up_refresh.assert_not_called()
+
+
+async def test_set_charge_mode_rejects_unknown_mode(
+    raw_vehicle: dict[str, Any],
+) -> None:
+    """The UNKNOWN fallback is never sent to the vehicle."""
+    api = FakeApi(raw_vehicle)
+    coordinator = make_coordinator(api, raw_vehicle)
+    with pytest.raises(HomeAssistantError) as raised:
+        await coordinator.async_set_charge_mode(ChargeMode.UNKNOWN)
+    assert raised.value.translation_key == "charge_mode_not_supported"
+    assert api.charge_modes == []
+
+
+async def test_set_charge_mode_allows_known_mode_when_none_listed(
+    raw_vehicle: dict[str, Any],
+) -> None:
+    """A vehicle that reports no mode list still accepts known modes."""
+    del raw_vehicle["vehicle"]["charging"]["settings"]["availableChargeModes"]
+    api = FakeApi(raw_vehicle)
+    coordinator = make_coordinator(api, raw_vehicle)
+    await coordinator.async_set_charge_mode(ChargeMode.PREFERRED_CHARGING_TIMES)
+    assert api.charge_modes == [ChargeMode.PREFERRED_CHARGING_TIMES]
+
+
+async def test_set_charge_mode_checks_quota(raw_vehicle: dict[str, Any]) -> None:
+    """A mode change is refused when quota cannot cover command and poll."""
+    api = FakeApi(raw_vehicle)
+    api.rate_limit_remaining = 1
+    coordinator = make_coordinator(api, raw_vehicle)
+    with pytest.raises(HomeAssistantError) as raised:
+        await coordinator.async_set_charge_mode(ChargeMode.MANUAL)
     assert raised.value.translation_key == "rate_limit_exceeded"
     assert api.charge_modes == []

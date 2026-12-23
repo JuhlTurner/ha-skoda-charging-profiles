@@ -5,6 +5,11 @@
         "default": "mdi:car-connected"
       }
     },
+    "select": {
+      "charge_mode": {
+        "default": "mdi:car-electric"
+      }
+    },
     "sensor": {
       "charging_profiles": {
         "default": "mdi:ev-station"

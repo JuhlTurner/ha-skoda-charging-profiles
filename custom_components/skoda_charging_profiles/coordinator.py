@@ -25,6 +25,7 @@ from skoda_public_api.models.vehicle import VehicleResponse
 
 from .api import SkodaChargingProfilesApi, SkodaVehicleData
 from .const import (
+    CHARGE_MODE_REFRESH_DELAY,
     DOMAIN,
     MIN_COMMAND_REQUESTS_REMAINING,
     PROFILE_REFRESH_DELAY,
@@ -234,7 +235,7 @@ class SkodaChargingProfilesUpdateCoordinator(DataUpdateCoordinator[SkodaCharging
             self._set_cached_profiles(updated_profiles)
             self._schedule_follow_up_refresh(PROFILE_REFRESH_DELAY)
 
-    def supports_wake(self) -> bool:
+    def supports_set_charge_mode(self) -> bool:
         """Return whether the vehicle explicitly supports setting its charge mode."""
         if not self.data:
             return False
@@ -243,6 +244,53 @@ class SkodaChargingProfilesUpdateCoordinator(DataUpdateCoordinator[SkodaCharging
             operations is not None
             and VehicleOperationName.SET_CHARGE_MODE in operations
         )
+
+    def supports_wake(self) -> bool:
+        """Return whether the wake-up workaround can be used."""
+        return self.supports_set_charge_mode()
+
+    def _set_cached_charge_mode(self, mode: ChargeMode) -> None:
+        """Update the cached charge mode so entities reflect the command."""
+        if not self.data:
+            return
+        response = deepcopy(self.data.vehicle_response)
+        charging = response.vehicle.charging
+        if charging is None or charging.settings is None:
+            return
+        charging.settings.preferred_charge_mode = mode
+        self.data = replace(
+            self.data,
+            vehicle_response=response,
+            rate_limit_remaining=self.api.rate_limit_remaining,
+            rate_limit_reset=self.api.rate_limit_reset,
+            api_key_expires_at=self.api.api_key_expires_at,
+        )
+        self.async_update_listeners()
+
+    async def async_set_charge_mode(self, mode: ChargeMode) -> None:
+        """Set the vehicle charge mode and schedule a confirmation poll."""
+        if not self.data:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="refresh_failed",
+            )
+        charging = self.data.vehicle_response.vehicle.charging
+        settings = charging.settings if charging else None
+        available = settings.available_charge_modes if settings else None
+        if mode is ChargeMode.UNKNOWN or (
+            available is not None and mode not in available
+        ):
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="charge_mode_not_supported",
+            )
+        self._ensure_command_quota()
+        try:
+            await self.api.async_set_charge_mode(self.vin, mode)
+        except OpenApiError as err:
+            raise _command_error(err) from err
+        self._set_cached_charge_mode(mode)
+        self._schedule_follow_up_refresh(CHARGE_MODE_REFRESH_DELAY)
 
     async def async_wake_and_refresh(self) -> None:
         """Re-send the current charge mode and poll after the vehicle wakes."""
