@@ -1,0 +1,28 @@
+{
+  "entity": {
+    "button": {
+      "refresh_data": {
+        "default": "mdi:refresh"
+      },
+      "wake_and_refresh": {
+        "default": "mdi:car-connected"
+      }
+    },
+    "sensor": {
+      "charging_profiles": {
+        "default": "mdi:ev-station"
+      }
+    }
+  },
+  "services": {
+    "get_charging_profiles": {
+      "service": "mdi:ev-station"
+    },
+    "update_charging_profile": {
+      "service": "mdi:ev-station"
+    },
+    "refresh_data": {
+      "service": "mdi:refresh"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+get_charging_profiles:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skoda_extended
+
+update_charging_profile:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skoda_extended
+    profile_id:
+      required: true
+      selector:
+        number:
+          min: 1
+          step: 1
+          mode: box
+    target_state_of_charge:
+      selector:
+        number:
+          min: 50
+          max: 100
+          step: 10
+          unit_of_measurement: "%"
+    minimum_state_of_charge:
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 10
+          unit_of_measurement: "%"
+    minimum_state_of_charge_enabled:
+      selector:
+        boolean:
+    maximum_charging_current:
+      selector:
+        select:
+          options:
+            - MAXIMUM
+            - REDUCED
+    auto_unlock_plug_when_charged:
+      selector:
+        boolean:
+    preferred_charging_times:
+      example: '[{"number": 1, "enabled": true, "start": "22:00", "end": "06:00"}]'
+      selector:
+        object:
+    timers:
+      example: '[{"number": 1, "enabled": true, "time": "07:00", "days": ["MONDAY", "TUESDAY"]}]'
+      selector:
+        object:
+
+refresh_data:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: skoda_extended
+    wake:
+      default: false
+      selector:
+        boolean:
