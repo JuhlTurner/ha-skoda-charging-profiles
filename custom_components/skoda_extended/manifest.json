@@ -1,7 +1,8 @@
 {
   "domain": "skoda_extended",
   "name": "Škoda Extended",
-  "categories": ["vehicles_transport.cars_evs"],
+  "after_dependencies": ["skoda"],
+  "categories": ["vehicles_transport.cars_evs", "energy.ev_charging"],
   "codeowners": ["@JuhlTurner"],
   "config_flow": true,
   "connectivity": ["cloud"],
@@ -9,7 +10,6 @@
   "integration_type": "device",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/JuhlTurner/ha-skoda-extended/issues",
-  "after_dependencies": ["skoda"],
   "requirements": ["skoda-public-api>=1.4.0,<1.7.0"],
   "version": "0.1.1"
 }
