@@ -9,21 +9,26 @@ from skoda_public_api.models.enums import ChargeMode
 from custom_components.skoda_extended.api import SkodaExtendedApi
 
 
-class FakeClient:
-    """Capture commands sent through the public client interface."""
+class FakeRestApi:
+    """Capture commands through the transport shared by client 1.4 and 1.6."""
 
     def __init__(self) -> None:
-        self.updated_profile: Any = None
-        self.updated_vin: str | None = None
-        self.charge_mode: ChargeMode | None = None
+        self.result: Any = 200
+        self.calls: list[tuple[str, str, dict[str, Any]]] = []
 
-    async def update_charging_profile(self, vin: str, profile: Any) -> None:
-        self.updated_vin = vin
-        self.updated_profile = profile
+    async def _make_command_request(
+        self, method: str, path: str, json_data: dict[str, Any]
+    ) -> Any:
+        self.calls.append((method, path, json_data))
+        return self.result
 
-    async def set_charge_mode(self, vin: str, mode: ChargeMode) -> None:
-        self.updated_vin = vin
-        self.charge_mode = mode
+
+class FakeClient:
+    """Provide only the client attributes used by the compatibility wrapper."""
+
+    def __init__(self) -> None:
+        self.rest_api = FakeRestApi()
+        self.last_headers: dict[str, Any] = {}
 
 
 @pytest.fixture
@@ -38,19 +43,59 @@ def api() -> tuple[SkodaExtendedApi, FakeClient]:
 async def test_update_profile_preserves_nested_unknown_fields(
     api: tuple[SkodaExtendedApi, FakeClient], raw_profile: dict[str, Any]
 ) -> None:
-    """The object sent to the public client retains every raw field."""
+    """The raw JSON sent to the API retains every field."""
     wrapper, client = api
     await wrapper.async_update_charging_profile("TMBJX7NY4PM054321", raw_profile)
 
-    assert client.updated_vin == "TMBJX7NY4PM054321"
-    serialized = client.updated_profile.model_dump(
-        mode="json", by_alias=True, exclude_none=True
-    )
-    assert serialized == raw_profile
+    assert client.rest_api.calls == [
+        (
+            "PUT",
+            "/api/v1/vehicles/TMBJX7NY4PM054321/charging-profiles/1",
+            raw_profile,
+        )
+    ]
 
 
-async def test_set_charge_mode(api: tuple[SkodaExtendedApi, FakeClient]) -> None:
-    """The wake command delegates the current mode to the public client."""
+async def test_set_charge_mode_uses_raw_payload(
+    api: tuple[SkodaExtendedApi, FakeClient],
+) -> None:
+    """The wake command does not require a newer high-level client method."""
     wrapper, client = api
     await wrapper.async_set_charge_mode("TMBJX7NY4PM054321", ChargeMode.TIMER)
-    assert client.charge_mode is ChargeMode.TIMER
+    assert client.rest_api.calls == [
+        (
+            "PUT",
+            "/api/v1/vehicles/TMBJX7NY4PM054321/charging/mode",
+            {"chargeMode": "TIMER"},
+        )
+    ]
+
+
+async def test_command_headers_are_updated_when_returned(
+    api: tuple[SkodaExtendedApi, FakeClient],
+) -> None:
+    """Client 1.6 response headers update the quota metadata."""
+    wrapper, client = api
+    client.rest_api.result = (200, {"ratelimit-remaining": "7"})
+    await wrapper.async_set_charge_mode("TMBJX7NY4PM054321", ChargeMode.TIMER)
+    assert client.last_headers == {"ratelimit-remaining": "7"}
+
+
+async def test_legacy_status_only_result_preserves_headers(
+    api: tuple[SkodaExtendedApi, FakeClient],
+) -> None:
+    """Client 1.4's status-only result does not erase the last GET headers."""
+    wrapper, client = api
+    client.last_headers = {"ratelimit-remaining": "8"}
+    await wrapper.async_set_charge_mode("TMBJX7NY4PM054321", ChargeMode.TIMER)
+    assert client.last_headers == {"ratelimit-remaining": "8"}
+
+
+async def test_unknown_charge_mode_is_rejected(
+    api: tuple[SkodaExtendedApi, FakeClient],
+) -> None:
+    """An unknown mode never produces a wake command."""
+    wrapper, client = api
+    with pytest.raises(ValueError):
+        await wrapper.async_set_charge_mode("TMBJX7NY4PM054321", ChargeMode.UNKNOWN)
+    assert client.rest_api.calls == []

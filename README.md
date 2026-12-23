@@ -20,6 +20,8 @@
 
 API keys are issued per vehicle. Polling and commands from both integrations share the vehicle's API quota. Škoda Extended polls every 15 minutes; the official integration has its own polling schedule.
 
+The integration supports `skoda-public-api` 1.4.0 through 1.6.x, allowing it to share the client version installed by the official integration instead of replacing it.
+
 ## Installation
 
 ### HACS / Marketplace

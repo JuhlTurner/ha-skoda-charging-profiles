@@ -232,7 +232,7 @@ class SkodaExtendedUpdateCoordinator(DataUpdateCoordinator[SkodaExtendedState]):
                 for item in items
             ]
             self._set_cached_profiles(updated_profiles)
-            self._schedule_refresh(PROFILE_REFRESH_DELAY)
+            self._schedule_follow_up_refresh(PROFILE_REFRESH_DELAY)
 
     def supports_wake(self) -> bool:
         """Return whether the vehicle explicitly supports setting its charge mode."""
@@ -279,10 +279,10 @@ class SkodaExtendedUpdateCoordinator(DataUpdateCoordinator[SkodaExtendedState]):
                 await self.api.async_set_charge_mode(self.vin, mode)
             except OpenApiError as err:
                 raise _command_error(err) from err
-            self._schedule_refresh(WAKE_REFRESH_DELAY)
+            self._schedule_follow_up_refresh(WAKE_REFRESH_DELAY)
 
     @callback
-    def _schedule_refresh(self, delay: int) -> None:
+    def _schedule_follow_up_refresh(self, delay: int) -> None:
         self.async_cancel_scheduled_refresh()
         self._cancel_refresh = async_call_later(
             self.hass,

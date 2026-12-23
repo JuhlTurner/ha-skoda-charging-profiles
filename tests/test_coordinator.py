@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from skoda_public_api.models.enums import ChargeMode
 from skoda_public_api.models.vehicle import VehicleResponse
 
@@ -81,8 +82,16 @@ def make_coordinator(
     coordinator._wake_lock = asyncio.Lock()
     coordinator._profile_lock = asyncio.Lock()
     coordinator.async_update_listeners = Mock()
-    coordinator._schedule_refresh = Mock()
+    coordinator._schedule_follow_up_refresh = Mock()
     return coordinator
+
+
+def test_native_coordinator_schedule_method_is_not_overridden() -> None:
+    """Entity listeners can still use Home Assistant's native scheduler."""
+    assert (
+        SkodaExtendedUpdateCoordinator._schedule_refresh
+        is DataUpdateCoordinator._schedule_refresh
+    )
 
 
 async def test_update_profile_fetches_and_sends_complete_fresh_profile(
@@ -105,7 +114,9 @@ async def test_update_profile_fetches_and_sends_complete_fresh_profile(
     assert sent["preferredChargingTimes"][0]["futureSlotField"] == "keep"
     assert sent["timers"][0]["futureTimerField"] == "keep"
     assert sent["futureProfileField"] == {"keep": True}
-    coordinator._schedule_refresh.assert_called_once_with(PROFILE_REFRESH_DELAY)
+    coordinator._schedule_follow_up_refresh.assert_called_once_with(
+        PROFILE_REFRESH_DELAY
+    )
     assert coordinator.data.charging_profiles["profiles"][0] == sent
 
 
@@ -122,7 +133,7 @@ async def test_update_profile_checks_quota_before_writing(
 
     assert raised.value.translation_key == "rate_limit_exceeded"
     assert api.updated_profiles == []
-    coordinator._schedule_refresh.assert_not_called()
+    coordinator._schedule_follow_up_refresh.assert_not_called()
 
 
 async def test_update_profile_rejects_missing_slot(
@@ -159,7 +170,7 @@ async def test_wake_resends_current_mode_and_schedules_refresh(
     coordinator = make_coordinator(api, raw_vehicle)
     await coordinator.async_wake_and_refresh()
     assert api.charge_modes == [ChargeMode.TIMER]
-    coordinator._schedule_refresh.assert_called_once_with(WAKE_REFRESH_DELAY)
+    coordinator._schedule_follow_up_refresh.assert_called_once_with(WAKE_REFRESH_DELAY)
     coordinator.async_update_listeners.assert_not_called()
 
 
