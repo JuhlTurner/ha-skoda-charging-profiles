@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "ha-skoda-extended"
 version = "0.1.0"
@@ -6,6 +10,18 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.14.2"
 authors = [{ name = "JuhlTurner" }]
+dependencies = ["skoda-public-api==1.6.0"]
+
+[project.optional-dependencies]
+test = [
+  "homeassistant==2026.12.3",
+  "pytest>=9.2,<10",
+  "pytest-asyncio>=1.5,<2",
+  "ruff==0.17.8",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["custom_components/skoda_extended"]
 
 [tool.ruff]
 target-version = "py314"
@@ -17,3 +33,4 @@ select = ["E", "F", "I", "UP", "B", "ASYNC", "RUF"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
