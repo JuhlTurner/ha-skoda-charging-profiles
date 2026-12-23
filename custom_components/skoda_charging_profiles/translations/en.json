@@ -40,9 +40,6 @@
   },
   "entity": {
     "button": {
-      "refresh": {
-        "name": "Refresh data"
-      },
       "wake_and_refresh": {
         "name": "Wake vehicle and refresh"
       }

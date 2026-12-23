@@ -1,9 +1,6 @@
 {
   "entity": {
     "button": {
-      "refresh": {
-        "default": "mdi:refresh"
-      },
       "wake_and_refresh": {
         "default": "mdi:car-connected"
       }

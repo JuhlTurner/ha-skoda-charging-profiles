@@ -1,4 +1,4 @@
-"""Refresh buttons for the Škoda Charging Profiles integration."""
+"""Wake button for the Škoda Charging Profiles integration."""
 
 from typing import override
 
@@ -18,35 +18,10 @@ async def async_setup_entry(
     entry: SkodaChargingProfilesConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up refresh and supported wake buttons."""
+    """Set up the wake button when supported."""
     coordinator = entry.runtime_data.coordinator
-    entities: list[SkodaChargingProfilesEntity] = [RefreshButton(coordinator)]
     if coordinator.supports_wake():
-        entities.append(WakeButton(coordinator))
-    async_add_entities(entities)
-
-
-class RefreshButton(SkodaChargingProfilesEntity, ButtonEntity):
-    """Poll the vehicle immediately without sending a vehicle command."""
-
-    _attr_translation_key = "refresh"
-    _attr_icon = "mdi:refresh"
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
-
-    def __init__(self, coordinator: SkodaChargingProfilesUpdateCoordinator) -> None:
-        """Initialize the button."""
-        super().__init__(coordinator, "refresh")
-
-    @override
-    @property
-    def available(self) -> bool:
-        """Keep the button available so polling can be retried."""
-        return True
-
-    @override
-    async def async_press(self) -> None:
-        """Refresh the vehicle data."""
-        await self.coordinator.async_refresh_data()
+        async_add_entities([WakeButton(coordinator)])
 
 
 class WakeButton(SkodaChargingProfilesEntity, ButtonEntity):

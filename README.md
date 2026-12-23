@@ -11,7 +11,6 @@
 - **Charging profiles**: Read complete charging profiles, including preferred charging times and departure timers.
 - **Safe updates**: Update a profile with a fresh read-modify-write cycle, preserving every unspecified and unknown API field.
 - **Profile sensor**: Expose all profiles as attributes of a **Charging profiles** sensor.
-- **Refresh button**: Poll immediately with a **Refresh data** button or action.
 - **Wake vehicle**: Manually wake a sleeping vehicle by re-sending its current charge mode, then poll after 90 seconds.
 - **Shared device**: Share the official Škoda vehicle device and support API-key reauthentication.
 
@@ -56,7 +55,6 @@ The API key is stored in Home Assistant's config entry. It is never written to t
 | Entity | Type | Description |
 |--------|------|-------------|
 | **Charging profiles** | Sensor | The number of saved profiles. Attributes contain the complete raw `profiles` list, current-location profile, vehicle capture timestamp, and API quota metadata. |
-| **Refresh data** | Button | Immediately requests fresh vehicle data. This does not send a command to the vehicle. |
 | **Wake vehicle and refresh** | Button | Created when the vehicle explicitly lists `setChargeMode`. Re-sends the current mode and schedules a poll 90 seconds later. |
 
 ## Actions
