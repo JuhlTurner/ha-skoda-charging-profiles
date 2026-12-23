@@ -2,7 +2,6 @@
 
 [![hacs][hacs-badge]][hacs]
 [![Version][version-badge]][version]
-[![Tests][tests-badge]][tests]
 [![License][license-badge]][license]
 
 Škoda Extended is a companion custom integration for the official Home Assistant **Škoda** integration. It adds the charging-profile and refresh features that the official integration does not provide, without duplicating its sensors and controls. Its entities attach to the same vehicle device when the official integration is configured.
@@ -167,7 +166,5 @@ MIT © [JuhlTurner](https://github.com/JuhlTurner)
 [hacs-badge]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge
 [version-badge]: https://img.shields.io/github/v/release/JuhlTurner/ha-skoda-extended?style=for-the-badge
 [version]: https://github.com/JuhlTurner/ha-skoda-extended/releases
-[tests-badge]: https://img.shields.io/github/actions/workflow/status/JuhlTurner/ha-skoda-extended/test.yml?style=for-the-badge
-[tests]: https://github.com/JuhlTurner/ha-skoda-extended/actions/workflows/test.yml
 [license-badge]: https://img.shields.io/github/license/JuhlTurner/ha-skoda-extended?style=for-the-badge
 [license]: https://github.com/JuhlTurner/ha-skoda-extended/blob/main/LICENSE
