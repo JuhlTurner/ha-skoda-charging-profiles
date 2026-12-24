@@ -12,7 +12,7 @@
 - **Safe updates**: Update a profile with a fresh read-modify-write cycle, preserving every unspecified and unknown API field.
 - **Profile sensor**: Expose all profiles as attributes of a **Charging profiles** sensor.
 - **Wake vehicle**: Manually wake a sleeping vehicle by re-sending its current charge mode, then poll after 90 seconds.
-- **Charging mode**: Switch between charge now, departure timer, time interval, and the other modes the vehicle supports.
+- **Charging mode**: Switch between charge now, departure timer, time interval, and the other modes the vehicle supports. Available options update dynamically as the vehicle's `availableChargeModes` changes (e.g. when a charging plan is activated).
 - **Shared device**: Share the official Škoda vehicle device and support API-key reauthentication.
 
 ## Requirements
@@ -57,7 +57,7 @@ The API key is stored in Home Assistant's config entry. It is never written to t
 |--------|------|-------------|
 | **Charging profiles** | Sensor | The number of saved profiles. Attributes contain the complete raw `profiles` list, current-location profile, vehicle capture timestamp, and API quota metadata. |
 | **Wake vehicle and refresh** | Button | Created when the vehicle explicitly lists `setChargeMode`. Re-sends the current mode and schedules a poll 90 seconds later. |
-| **Charging mode** | Select | Created when the vehicle explicitly lists `setChargeMode`. Offers the modes reported in `availableChargeModes`, such as charge now (`MANUAL`), departure timer (`TIMER`), and time interval (`PREFERRED_CHARGING_TIMES`). Sends the selected mode and polls again after 30 seconds. |
+| **Charging mode** | Select | Created when the vehicle explicitly lists `setChargeMode`. Offers the modes reported in `availableChargeModes`, such as charge now (`MANUAL`), departure timer (`TIMER`), and time interval (`PREFERRED_CHARGING_TIMES`). Sends the selected mode and polls again after 30 seconds. Options update dynamically — some modes (e.g. `PREFERRED_CHARGING_TIMES`) only appear in `availableChargeModes` when a charging plan is active in the vehicle. |
 
 ## Actions
 
