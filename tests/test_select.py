@@ -11,7 +11,7 @@ from custom_components.skoda_charging_profiles.select import (
 )
 
 from .conftest import VIN
-from .test_coordinator import FakeApi, make_coordinator
+from .test_coordinator import FakeApi, make_coordinator, make_state
 
 
 def test_options_are_limited_to_available_modes(raw_vehicle: dict[str, Any]) -> None:
@@ -88,3 +88,24 @@ async def test_setup_skips_vehicle_without_set_charge_mode(
     added: list[ChargeModeSelect] = []
     await async_setup_entry(Mock(), entry, added.extend)
     assert added == []
+
+
+def test_options_update_dynamically_when_available_modes_change(
+    raw_vehicle: dict[str, Any],
+) -> None:
+    """Options reflect the latest availableChargeModes after a coordinator update."""
+    coordinator = make_coordinator(FakeApi(raw_vehicle), raw_vehicle)
+    select = ChargeModeSelect(coordinator)
+    assert select.options == ["manual", "timer"]
+
+    raw_vehicle["vehicle"]["charging"]["settings"]["availableChargeModes"] = [
+        "MANUAL",
+        "TIMER",
+        "PREFERRED_CHARGING_TIMES",
+    ]
+    coordinator.data = make_state(raw_vehicle)
+    assert select.options == ["manual", "timer", "preferred_charging_times"]
+
+    raw_vehicle["vehicle"]["charging"]["settings"]["availableChargeModes"] = ["MANUAL"]
+    coordinator.data = make_state(raw_vehicle)
+    assert select.options == ["manual"]
