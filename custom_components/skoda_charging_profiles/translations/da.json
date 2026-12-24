@@ -1,0 +1,179 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "[%key:common::config_flow::abort::already_configured_device%]"
+    },
+    "error": {
+      "access_forbidden": "Adgang til dette køretøj er forbudt.",
+      "api_error": "Kommunikationsfejl med Škoda API. Kontrollér VIN og API-nøgle.",
+      "cannot_connect": "Kan ikke oprette forbindelse til Škoda-servere.",
+      "invalid_auth": "Ugyldig eller udløbet API-nøgle.",
+      "invalid_vin_length": "VIN skal være præcis 17 tegn langt.",
+      "rate_limit_exceeded": "Rate limit overskredet eller lavt 12 V-batteri.",
+      "timeout_connect": "Forbindelsen til køretøjet timed out.",
+      "unknown": "Der opstod en uventet fejl.",
+      "vehicle_not_found": "Intet køretøj fundet med dette VIN."
+    },
+    "step": {
+      "user": {
+        "data": {
+          "api_key": "[%key:common::config_flow::data::api_key%]",
+          "vin": "Køretøjets VIN (17 tegn)"
+        },
+        "data_description": {
+          "api_key": "Din API-nøgle fra MyŠkoda-appen under Profil -> Smart Home.",
+          "vin": "Køretøjets 17-tegns identifikationsnummer (VIN)."
+        },
+        "description": "Indtast samme VIN og API-nøgle som bruges af den officielle Škoda-integration, eller opret en nøgle i MyŠkoda-appen under Profil -> Smart Home: [{portal_url}]({portal_url})"
+      },
+      "reauth_confirm": {
+        "data": {
+          "api_key": "[%key:common::config_flow::data::api_key%]"
+        },
+        "data_description": {
+          "api_key": "[%key:component::skoda_charging_profiles::config::step::user::data_description::api_key%]"
+        },
+        "description": "API-nøglen for {name} er ugyldig eller udløbet. Indtast en ny nøgle fra {portal_url}.",
+        "title": "[%key:common::config_flow::title::reauth%]"
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "wake_and_refresh": {
+        "name": "Væk køretøj og opdater"
+      }
+    },
+    "select": {
+      "charge_mode": {
+        "name": "Opladningstilstand",
+        "state": {
+          "manual": "Oplad nu",
+          "timer": "Afgangstimer",
+          "timer_with_climatisation": "Afgangstimer med klimatisering",
+          "preferred_charging_times": "Tidsinterval",
+          "only_own_current": "Kun egen strøm",
+          "immediate_discharging": "Øjeblikkelig afladning",
+          "home_storage_charging": "Hjemmelager-opladning"
+        }
+      }
+    },
+    "sensor": {
+      "charging_profiles": {
+        "name": "Opladningsprofiler"
+      }
+    }
+  },
+  "exceptions": {
+    "charge_mode_not_supported": {
+      "message": "Køretøjet understøtter ikke denne opladningstilstand. Opdater dataene og prøv igen."
+    },
+    "command_failed": {
+      "message": "Kunne ikke sende kommandoen til køretøjet."
+    },
+    "command_not_supported": {
+      "message": "Køretøjet understøtter ikke denne kommando."
+    },
+    "invalid_auth": {
+      "message": "Škoda API-nøglen er ugyldig eller udløbet."
+    },
+    "invalid_profile_update": {
+      "message": "Opdateringen af opladningsprofilen er ugyldig: {error}"
+    },
+    "no_profile_changes": {
+      "message": "Angiv mindst én opladningsprofil-indstilling, der skal ændres."
+    },
+    "not_loaded": {
+      "message": "Škoda Charging Profiles config entry er ikke indlæst."
+    },
+    "profile_not_found": {
+      "message": "Køretøjet rapporterer ikke opladningsprofil {profile_id}. Opdater dataene og prøv igen."
+    },
+    "profiles_unavailable": {
+      "message": "Køretøjet returnerede ikke opladningsprofildata."
+    },
+    "rate_limit_exceeded": {
+      "message": "Škoda API-kvoten eller køretøjets 12 V-batteri er for lavt til denne kommando og dens opfølgende opdatering. Prøv igen senere."
+    },
+    "refresh_failed": {
+      "message": "Køretøjets data kunne ikke opdateres."
+    },
+    "vehicle_not_responding": {
+      "message": "Køretøjet svarede ikke i tide. Prøv igen senere."
+    },
+    "wake_mode_unavailable": {
+      "message": "Den aktuelle opladningstilstand er ukendt. Opdater køretøjets data, før du prøver at vække det."
+    },
+    "wake_not_supported": {
+      "message": "Dette køretøj understøtter ikke eksplicit setChargeMode-operationen, der er nødvendig for wake-up-løsningen."
+    }
+  },
+  "services": {
+    "get_profiles": {
+      "name": "Hent opladningsprofiler",
+      "description": "Hent friske opladningsprofiler, foretrukne opladningstider og timere. Returnerer komplette rå profildata.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Køretøj",
+          "description": "Den Škoda Charging Profiles config entry, der skal læses."
+        }
+      }
+    },
+    "update_profile": {
+      "name": "Opdater opladningsprofil",
+      "description": "Hent den nyeste profil, ændr kun de angivne felter, og send den komplette profil tilbage. En bekræftelsespolling kører efter 30 sekunder.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Køretøj",
+          "description": "Den Škoda Charging Profiles config entry, der skal opdateres."
+        },
+        "profile_id": {
+          "name": "Profil-ID",
+          "description": "Det numeriske ID rapporteret af Hent opladningsprofiler."
+        },
+        "target_state_of_charge": {
+          "name": "Mål-ladetilstand",
+          "description": "Mål-batteriprocent fra 50 til 100 i trin af 10."
+        },
+        "minimum_state_of_charge": {
+          "name": "Minimum-ladetilstand",
+          "description": "Minimum batteriprocent fra 0 til 100 i trin af 10."
+        },
+        "minimum_state_of_charge_enabled": {
+          "name": "Minimum-opladning aktiveret",
+          "description": "Aktivér eller deaktivér minimum batteriprocent."
+        },
+        "maximum_charging_current": {
+          "name": "Maksimal opladningsstrøm",
+          "description": "Brug MAKSIMAL eller REDUCERET opladningsstrøm."
+        },
+        "auto_unlock_plug_when_charged": {
+          "name": "Auto-oplåsning af stik",
+          "description": "Lås opladningsstikket permanent op, når det er opladet, eller hold det låst."
+        },
+        "preferred_charging_times": {
+          "name": "Foretrukne opladningstider",
+          "description": "Liste over ændringer identificeret ved id eller 1-baseret nummer, med felterne enabled, start og end."
+        },
+        "timers": {
+          "name": "Afgangstimere",
+          "description": "Liste over ændringer identificeret ved id eller 1-baseret nummer, med felterne enabled, time, days eller one_off_day."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Opdater data",
+      "description": "Poll nu, eller gen-send den aktuelle opladningstilstand og poll efter 90 sekunder, når wake er aktiveret.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Køretøj",
+          "description": "Den Škoda Charging Profiles config entry, der skal opdateres."
+        },
+        "wake": {
+          "name": "Væk køretøj først",
+          "description": "Brug no-op opladningstilstand wake-up-løsningen. Hyppige wake-ups kan dræne 12 V-batteriet."
+        }
+      }
+    }
+  }
+}
