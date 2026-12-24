@@ -64,7 +64,16 @@ class ChargeModeSelect(SkodaChargingProfilesEntity, SelectEntity):
     def __init__(self, coordinator: SkodaChargingProfilesUpdateCoordinator) -> None:
         """Initialize the select with the vehicle's available charge modes."""
         super().__init__(coordinator, "charge_mode")
-        self._attr_options = _charge_mode_options(coordinator)
+
+    @property
+    def options(self) -> list[str]:
+        """Return the currently available charge mode options.
+
+        The vehicle's availableChargeModes list changes dynamically (e.g.
+        PREFERRED_CHARGING_TIMES only appears when a charging plan is active),
+        so options are recomputed on every coordinator update.
+        """
+        return _charge_mode_options(self.coordinator)
 
     @property
     def current_option(self) -> str | None:
